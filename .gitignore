@@ -1,0 +1,12 @@
+# Secrets
+.env
+
+# Foundry data (worlds, modules, assets)
+data/
+
+# Backups (large archives)
+backups/
+
+# OS files
+.DS_Store
+Thumbs.db

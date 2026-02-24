@@ -12,21 +12,34 @@ services:
       - FOUNDRY_HOSTNAME=${FOUNDRY_HOSTNAME}
       - FOUNDRY_PROXY_PORT=${FOUNDRY_PROXY_PORT}
       - FOUNDRY_PROXY_SSL=${FOUNDRY_PROXY_SSL}
-    ports:
-      - "30000:30000"
     networks:
       - foundry-net
 
-  cloudflared:
-    image: cloudflare/cloudflared:latest
-    container_name: cloudflared
+  duckdns:
+    image: lscr.io/linuxserver/duckdns:latest
+    container_name: duckdns
     restart: unless-stopped
-    command: tunnel run
     environment:
-      - TUNNEL_TOKEN=${TUNNEL_TOKEN}
+      - TZ=${TZ:-Atlantic/Canary}
+      - SUBDOMAINS=${DUCKDNS_SUBDOMAIN}
+      - TOKEN=${DUCKDNS_TOKEN}
+
+  caddy:
+    image: caddy:2
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
     networks:
       - foundry-net
 
 networks:
   foundry-net:
     driver: bridge
+
+volumes:
+  caddy_data:

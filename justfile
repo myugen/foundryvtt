@@ -4,7 +4,7 @@
 default:
     @just --list
 
-# Start Foundry and Cloudflare Tunnel
+# Start all services
 up:
     docker compose up -d
 
@@ -24,9 +24,9 @@ logs:
 logs-foundry:
     docker compose logs -f foundry
 
-# Follow Cloudflare Tunnel logs only
-logs-tunnel:
-    docker compose logs -f cloudflared
+# Follow Caddy logs only
+logs-caddy:
+    docker compose logs -f caddy
 
 # Show container status
 status:

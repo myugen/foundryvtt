@@ -53,6 +53,10 @@ clean:
     docker compose down --remove-orphans
     docker image prune -f
 
+# Show local IP for LAN play (share with your party)
+ip:
+    @echo "http://$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1):30000"
+
 # Open a shell inside the Foundry container
 shell:
     docker compose exec foundry sh

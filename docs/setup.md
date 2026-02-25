@@ -3,15 +3,17 @@
 ## Prerequisites
 
 - Docker & Docker Compose
+- [just](https://github.com/casey/just) command runner
 - [FoundryVTT](https://foundryvtt.com) account with purchased license
-- [Cloudflare](https://cloudflare.com) account with a domain configured
+- [DuckDNS](https://www.duckdns.org) account (free)
+- A domain with DNS access (e.g. Don Dominio)
 
 ## Quick Start
 
 ### 1. Clone the repo
 
 ```bash
-git clone git@github.com:<tu_usuario>/foundryvtt.git
+git clone git@github.com:<your_user>/foundryvtt.git
 cd foundryvtt
 ```
 
@@ -25,30 +27,40 @@ Edit `.env` with your credentials:
 
 - `FOUNDRY_USERNAME` / `FOUNDRY_PASSWORD` — your foundryvtt.com credentials
 - `FOUNDRY_ADMIN_KEY` — admin password for the Foundry setup screen
-- `TUNNEL_TOKEN` — Cloudflare Tunnel token (see below)
+- `FOUNDRY_HOSTNAME` — your public hostname (e.g. `daggerheart.myugen.dev`)
+- `FOUNDRY_PROXY_PORT` — `443`
+- `FOUNDRY_PROXY_SSL` — `true`
+- `DUCKDNS_SUBDOMAIN` — your DuckDNS subdomain
+- `DUCKDNS_TOKEN` — your DuckDNS token
 
-### 3. Configure Cloudflare Tunnel
+### 3. Configure DuckDNS
 
-1. Go to [Cloudflare Zero Trust](https://one.dash.cloudflare.com/) → Networks → Tunnels
-2. Create a new tunnel (e.g. `foundryvtt`)
-3. Select **Docker** as environment, copy the token
-4. Paste the token in `.env` as `TUNNEL_TOKEN`
-5. Add a Public Hostname:
-   - **Subdomain**: `daggerheart` (or whatever you prefer)
-   - **Domain**: your domain
-   - **Type**: `HTTP`
-   - **URL**: `foundry:30000`
+1. Go to [duckdns.org](https://www.duckdns.org) and sign in
+2. Create a subdomain (e.g. `myugen`)
+3. Copy the token from the top of the page
+4. Paste subdomain and token in `.env`
 
-### 4. Start
+### 4. Configure DNS
+
+In your domain registrar, add a **CNAME** record:
+
+- **Name**: `daggerheart` (or your preferred subdomain)
+- **Target**: `myugen.duckdns.org` (your DuckDNS subdomain)
+
+### 5. Configure port forwarding
+
+On your router, forward ports **80** and **443** (TCP) to your machine's local IP.
+
+### 6. Start
 
 ```bash
-docker compose up -d
+just up
 ```
 
-### 5. Access
+### 7. Access
 
-- **Local**: http://localhost:30000
-- **Remote**: https://daggerheart.yourdomain.com
+- **Remote**: https://daggerheart.myugen.dev
+- **LAN**: run `just ip` to get the local URL
 
 First time setup will ask you to accept the license and enter the admin key.
 
@@ -57,7 +69,7 @@ First time setup will ask you to accept the license and enter the admin key.
 ### Backup
 
 ```bash
-./scripts/backup.sh
+just backup
 ```
 
 Creates a timestamped `.tar.gz` of the data directory. Keeps the last 5 backups automatically.
@@ -65,7 +77,7 @@ Creates a timestamped `.tar.gz` of the data directory. Keeps the last 5 backups 
 ### Restore
 
 ```bash
-./scripts/restore.sh backups/foundryvtt_backup_XXXXXXXX_XXXXXX.tar.gz
+just restore backups/foundryvtt_backup_XXXXXXXX_XXXXXX.tar.gz
 ```
 
 Stops Foundry, restores data, and restarts.
@@ -73,7 +85,7 @@ Stops Foundry, restores data, and restarts.
 ### Update
 
 ```bash
-./scripts/update.sh
+just update
 ```
 
 Creates a backup, pulls latest images, and recreates containers.
@@ -91,9 +103,10 @@ After first login, install the Daggerheart system:
 ```
 foundryvtt/
 ├── docker-compose.yml    # Service definitions
+├── Caddyfile             # Caddy reverse proxy config
 ├── .env                  # Credentials (git-ignored)
 ├── .env.example          # Template for .env
-├── .gitignore
+├── justfile              # Task runner commands
 ├── scripts/
 │   ├── backup.sh         # Backup data directory
 │   ├── restore.sh        # Restore from backup

@@ -1,6 +1,6 @@
 # 🎲 FoundryVTT Server
 
-Self-hosted [Foundry Virtual Tabletop](https://foundryvtt.com) server running on Docker with [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) for secure remote access.
+Self-hosted [Foundry Virtual Tabletop](https://foundryvtt.com) server running on Docker with [Caddy](https://caddyserver.com) reverse proxy (automatic HTTPS) and [DuckDNS](https://www.duckdns.org) for dynamic DNS.
 
 Currently running **Daggerheart** by Darrington Press.
 
@@ -9,15 +9,21 @@ Currently running **Daggerheart** by Darrington Press.
 ```bash
 cp .env.example .env
 # Edit .env with your credentials
-docker compose up -d
+just up
 ```
 
 See [docs/setup.md](docs/setup.md) for the full setup guide.
 
-## Scripts
+## Commands
 
-| Script | Description |
+Run `just` to see all available commands. Key ones:
+
+| Command | Description |
 |---|---|
-| `scripts/backup.sh` | Backup Foundry data |
-| `scripts/restore.sh` | Restore from backup |
-| `scripts/update.sh` | Update containers |
+| `just up` | Start all services |
+| `just down` | Stop all services |
+| `just logs` | Follow all logs |
+| `just backup` | Backup Foundry data |
+| `just restore <file>` | Restore from backup |
+| `just update` | Backup, pull latest images, restart |
+| `just ip` | Show local URL for LAN play |
